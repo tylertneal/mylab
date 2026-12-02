@@ -34,7 +34,6 @@ import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -48,7 +47,7 @@ import org.json.JSONObject
  * Shows one self-hosted app in a WebView. Mobile layout by default; the
  * "Desktop site" menu toggle switches the user agent and forces a wide viewport.
  */
-class WebAppActivity : AppCompatActivity() {
+class WebAppActivity : SecureActivity() {
     companion object {
         const val EXTRA_ID = "id"
         const val EXTRA_DESKTOP = "desktop"
@@ -490,7 +489,14 @@ class WebAppActivity : AppCompatActivity() {
             R.id.action_home -> web.loadUrl(entry.url)
             R.id.action_fill -> fillLogin(manual = true)
             R.id.action_copy_user -> copy("Username", entry.username, sensitive = false)
-            R.id.action_copy_password -> copy("Password", password, sensitive = true)
+            R.id.action_copy_password -> {
+                // With the app lock on, copying a password needs a recent unlock.
+                if (AppLock.isFresh()) {
+                    copy("Password", password, sensitive = true)
+                } else {
+                    AppLock.authenticate(this, { copy("Password", password, sensitive = true) })
+                }
+            }
             R.id.action_browser -> openExternal(web.url ?: entry.url)
             else -> return super.onOptionsItemSelected(item)
         }

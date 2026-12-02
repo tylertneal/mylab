@@ -2,10 +2,11 @@ package com.mylab.launcher
 
 import android.graphics.Bitmap
 import android.os.Bundle
+import android.text.method.PasswordTransformationMethod
 import android.view.Menu
 import android.view.MenuItem
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
+import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.imageview.ShapeableImageView
@@ -15,19 +16,23 @@ import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import java.util.concurrent.Executors
 
-class EditAppActivity : AppCompatActivity() {
+class EditAppActivity : SecureActivity() {
     companion object {
         const val EXTRA_ID = "id"
     }
 
     private var existing: AppEntry? = null
+
+    /** An icon the user picked (or fetched from a link), and the link it belongs to. */
     private var preview: Bitmap? = null
-    private var previewKey: String? = null
+    private var previewForLink: String? = null
+
     private var busy = false
     private val io = Executors.newSingleThreadExecutor()
 
     private lateinit var nameLayout: TextInputLayout
     private lateinit var urlLayout: TextInputLayout
+    private lateinit var passwordLayout: TextInputLayout
     private lateinit var name: TextInputEditText
     private lateinit var url: TextInputEditText
     private lateinit var username: TextInputEditText
@@ -36,7 +41,7 @@ class EditAppActivity : AppCompatActivity() {
     private lateinit var autoSignIn: MaterialSwitch
     private lateinit var trustCerts: MaterialSwitch
     private lateinit var iconView: ShapeableImageView
-    private lateinit var fetchButton: MaterialButton
+    private lateinit var searchButton: MaterialButton
     private lateinit var iconProgress: CircularProgressIndicator
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -47,6 +52,7 @@ class EditAppActivity : AppCompatActivity() {
 
         nameLayout = findViewById(R.id.name_layout)
         urlLayout = findViewById(R.id.url_layout)
+        passwordLayout = findViewById(R.id.password_layout)
         name = findViewById(R.id.name)
         url = findViewById(R.id.url)
         username = findViewById(R.id.username)
@@ -55,7 +61,7 @@ class EditAppActivity : AppCompatActivity() {
         autoSignIn = findViewById(R.id.auto_sign_in)
         trustCerts = findViewById(R.id.trust_certs)
         iconView = findViewById(R.id.icon_preview)
-        fetchButton = findViewById(R.id.fetch_icon)
+        searchButton = findViewById(R.id.search_icons)
         iconProgress = findViewById(R.id.icon_progress)
 
         existing = intent.getStringExtra(EXTRA_ID)?.let { AppStore.get(it) }
@@ -70,8 +76,25 @@ class EditAppActivity : AppCompatActivity() {
             autoSignIn.isChecked = e.autoSignIn
             trustCerts.isChecked = e.trustCerts
         }
-        Icons.applyTo(iconView, existing?.let { Icons.loadSaved(it.id) }, existing?.name ?: "?")
-        fetchButton.setOnClickListener { fetchPreview() }
+        val saved = existing?.let { Icons.loadSaved(it.id) }
+        Icons.applyTo(iconView, saved, existing?.name ?: "?")
+
+        // Letter preview follows the name until a real icon is chosen.
+        name.doAfterTextChanged {
+            if (preview == null && saved == null) Icons.applyTo(iconView, null, text(name).ifEmpty { "?" })
+        }
+
+        searchButton.setOnClickListener { openIconSearch() }
+
+        // With the app lock on, revealing a saved password needs a recent unlock.
+        passwordLayout.setEndIconOnClickListener {
+            val hidden = password.transformationMethod is PasswordTransformationMethod
+            if (hidden && !AppLock.isFresh()) {
+                AppLock.authenticate(this, { togglePasswordVisibility() })
+            } else {
+                togglePasswordVisibility()
+            }
+        }
     }
 
     override fun onDestroy() {
@@ -79,23 +102,42 @@ class EditAppActivity : AppCompatActivity() {
         io.shutdown()
     }
 
+    private fun togglePasswordVisibility() {
+        val hidden = password.transformationMethod is PasswordTransformationMethod
+        password.transformationMethod = if (hidden) null else PasswordTransformationMethod.getInstance()
+        password.setSelection(password.text?.length ?: 0)
+        passwordLayout.refreshEndIconDrawableState()
+    }
+
     private fun text(v: TextInputEditText) = v.text?.toString()?.trim().orEmpty()
-    private fun key(gh: String, u: String) = "$gh|$u"
 
     private fun setBusy(value: Boolean) {
         busy = value
         iconProgress.isVisible = value
-        fetchButton.isEnabled = !value
+        searchButton.isEnabled = !value
         invalidateOptionsMenu()
     }
 
-    private fun fetchPreview() {
+    private fun openIconSearch() {
+        IconSearchSheet(
+            this,
+            initialQuery = text(name),
+            onIconPicked = { bmp ->
+                preview = bmp
+                previewForLink = text(github)
+                Icons.applyTo(iconView, bmp, text(name))
+            },
+            onRepoPicked = { repoUrl ->
+                github.setText(repoUrl)
+                fetchFromLink()
+            },
+        ).show()
+    }
+
+    /** Finds the logo for the GitHub / image link in the link field. */
+    private fun fetchFromLink() {
         val gh = text(github)
         val u = Util.normalizeUrl(text(url))
-        if (gh.isEmpty() && u.isEmpty()) {
-            toast(R.string.need_github_or_url)
-            return
-        }
         setBusy(true)
         io.execute {
             val bmp = IconFetcher.fetch(gh, u)
@@ -104,7 +146,7 @@ class EditAppActivity : AppCompatActivity() {
                 setBusy(false)
                 if (bmp != null) {
                     preview = bmp
-                    previewKey = key(gh, u)
+                    previewForLink = gh
                     Icons.applyTo(iconView, bmp, text(name))
                 } else {
                     toast(R.string.icon_not_found)
@@ -134,13 +176,13 @@ class EditAppActivity : AppCompatActivity() {
             trustCerts = trustCerts.isChecked,
         )
         val iconFile = AppStore.iconFile(entry.id)
-        val sourceChanged = old == null || old.githubUrl != gh ||
-            (gh.isEmpty() && old.url != u) || !iconFile.exists()
-        val ready = if (previewKey == key(gh, u)) preview else null
+        // A picked icon wins unless the link was changed after picking it.
+        val picked = if (previewForLink == gh) preview else null
+        val sourceChanged = old == null || old.githubUrl != gh || !iconFile.exists()
 
         setBusy(true)
         io.execute {
-            val bmp = ready ?: if (sourceChanged) IconFetcher.fetch(gh, u) else null
+            val bmp = picked ?: if (sourceChanged) IconFetcher.fetch(gh, u, n) else null
             if (bmp != null) {
                 IconFetcher.save(bmp, iconFile)
             } else if (sourceChanged) {

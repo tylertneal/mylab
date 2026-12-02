@@ -36,7 +36,7 @@ class SeedActivity : Activity() {
                     autoSignIn = o.optBoolean("autoSignIn", false),
                 )
                 val icon = try {
-                    IconFetcher.fetch(entry.githubUrl, o.optString("iconSiteUrl"))
+                    IconFetcher.fetch(entry.githubUrl, o.optString("iconSiteUrl"), entry.name)
                 } catch (_: Exception) {
                     null
                 }

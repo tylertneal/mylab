@@ -32,9 +32,10 @@ If you self-host, you probably have a dozen bookmarks like `http://192.168.1.10:
 | | |
 |---|---|
 | 🧩 **One home for every tool** | A scrolling grid of icons for all your services. Long-press to edit, reorder, delete or pin to your phone's home screen. |
-| 🖼️ **Logos found for you** | Paste the project's GitHub link and MyLab finds the logo: from the repo's own files, the project's GitHub avatar, or the site's icon. |
+| 🔎 **Icon search** | Search for any app's logo by name, right inside MyLab, from a library of thousands of self-hosted app icons and GitHub projects. Or skip it, and MyLab picks one automatically. |
 | 📱 **Mobile view first** | Every tool opens in a clean, full-screen mobile view. Switch to the **desktop site** only when you want it. |
 | 🔐 **Automatic sign-in** | Saves your username and password, fills them in for you, and can press the sign-in button too. Works with HTTP basic auth as well. |
+| 🔒 **Optional app lock** | Unlock with your fingerprint, face, phone screen lock, or a separate MyLab password. Showing or copying a saved password asks again, and screenshots are blocked. |
 | 🛡️ **Private by design** | Passwords are encrypted with a key in the Android Keystore. No accounts, no cloud, no tracking. Your data never leaves the phone. |
 | 🏠 **Made for home servers** | Plain `http://` and LAN IPs work, and self-signed certificates can be trusted per app. File uploads, downloads and full-screen video work too. |
 | 🎨 **Material You** | Follows your wallpaper colors and dark mode on Android 12+. |
@@ -55,6 +56,11 @@ If you self-host, you probably have a dozen bookmarks like `http://192.168.1.10:
   <tr>
     <td align="center"><img src="docs/screenshots/web_menu.png" width="230" alt="In-app menu"><br><sub><b>Quick actions in every app</b></sub></td>
     <td align="center"><img src="docs/screenshots/autofill.png" width="230" alt="Login filled in automatically"><br><sub><b>Your login, filled in for you</b></sub></td>
+    <td align="center"><img src="docs/screenshots/icon_search.png" width="230" alt="Icon search"><br><sub><b>Search for any app's icon</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/settings.png" width="230" alt="App lock settings"><br><sub><b>Optional app lock</b></sub></td>
+    <td></td>
     <td></td>
   </tr>
 </table>
@@ -81,40 +87,55 @@ Tap **+** in the top-right corner and fill in:
 | **URL** | `http://192.168.1.10:8096` | If you leave out `http://` or `https://`, MyLab picks one: `http://` for LAN addresses, `https://` for everything else. |
 | **Username / Password** | | Optional. Used to sign you in. |
 | **Sign in automatically** | on / off | When on, MyLab also presses the sign-in button for you. |
-| **GitHub URL** | `https://github.com/jellyfin/jellyfin` | Used to find the logo. A direct link to an image also works. |
+| **Icon** | Tap **Search icons** | Type the app's name and tap a logo. If you skip this, MyLab picks one automatically when you save. |
+| **GitHub or image link** | `https://github.com/jellyfin/jellyfin` | Optional. Uses that project's logo, or a direct image link. |
 
-Tap **Find icon** to preview the logo, then save.
+Then tap ✓ to save.
 
 ### 3. Use it
 
 - **Tap** an icon to open the tool in mobile view.
 - In an open tool, use **⋮** for **Desktop site**, **Fill in login**, **Copy password**, **Open in browser** and more.
 - **Long-press** an icon to open the desktop site directly, edit, reorder, delete, or add it to your home screen.
+- **Lock the app** in ⋮ → **Settings** → **App lock**.
 
 ## How it works
 
 <details>
-<summary><b>Sign-in and password security</b></summary>
+<summary><b>Password security and app lock</b></summary>
 
-- Passwords are encrypted with AES-256-GCM using a key that is created and stored in the **Android Keystore**. The key never leaves the phone's secure hardware.
-- App backups are turned off, so your logins can't be copied off the phone by Android backup.
-- Your login is filled in **only on the tool's own address**. If a page redirects somewhere else, MyLab doesn't fill anything there.
-- With **Sign in automatically** on, MyLab presses the sign-in button at most once per visit, so a wrong password can't cause a login loop.
+**How passwords are stored**
+- Passwords are encrypted with AES-256-GCM using a key that is created and kept in the **Android Keystore**, which is secure hardware on most phones. The key can't be read out, not even by MyLab.
+- The encrypted passwords live in MyLab's private storage, which other apps can't access. App backups are turned off, so they're never copied off the phone.
+- Your login is filled in **only on the tool's own address**. If a page redirects somewhere else, MyLab doesn't fill anything there. With **Sign in automatically** on, MyLab presses the sign-in button at most once per visit.
 - Sites behind **HTTP basic auth** (for example an nginx or Traefik password prompt) get your saved login automatically.
+
+**App lock** (optional, in ⋮ → Settings)
+- Unlock with **fingerprint, face or your phone's screen lock**, or with a **separate MyLab password**, which can also allow fingerprint.
+- Choose when MyLab locks again after you leave it: immediately, after 1 minute or after 5 minutes.
+- With the lock on, **showing or copying a saved password** needs an unlock within the last minute, and **screenshots and the recent-apps preview** of MyLab are blocked.
+- A MyLab password is never stored. Only a salted PBKDF2-SHA256 hash is kept, and after 5 wrong attempts MyLab makes you wait, longer each time.
+
+**Good to know**
+- On plain `http://` addresses, your password travels over the network unencrypted, just as it would in a browser. Use `https://` where you can.
+- Once a password is filled into a page, scripts on that page can read it. That's true for every password manager's auto-fill.
 
 </details>
 
 <details>
 <summary><b>How icons are found</b></summary>
 
-MyLab tries these sources in order and uses the first image that looks like an icon:
+**Search icons** looks in two places:
 
-1. **A direct image link**, if you paste one into the GitHub field.
-2. **Logo files in the repo.** MyLab lists the repo's files with the GitHub API and ranks names like `logo.png`, `icon.png` and `apple-touch-icon.png`. It skips test, screenshot and vendor folders.
-3. **The GitHub owner's avatar**, which is the project logo for most projects.
-4. **The tool's own website icon** (apple-touch-icon or favicon).
+- The **icon library**: the open-source [dashboard-icons](https://github.com/homarr-labs/dashboard-icons) collection, with thousands of icons for self-hosted apps. The list is cached on your phone for a week.
+- **GitHub projects** matching the name. Picking one uses that project's logo.
 
-If none of those works, MyLab shows a colored letter tile.
+If you don't pick an icon, MyLab chooses one when you save:
+
+1. If you pasted a **GitHub or image link**: a direct image link is used as is. For a repo, MyLab looks for logo files such as `logo.png` or `icon.png` in the repo (skipping test and screenshot folders), then uses the GitHub owner's avatar.
+2. Otherwise, an **icon library** icon whose name matches the app's name.
+3. The tool's **own website icon** (apple-touch-icon or favicon).
+4. If none of those works, a colored **letter tile**.
 
 </details>
 
@@ -144,10 +165,13 @@ Not yet. During the alpha, install it from [Releases](https://github.com/tylertn
 MyLab opens whatever URL you give it. To reach your tools away from home, use a VPN such as WireGuard or Tailscale, or a reverse proxy, and enter that address.
 
 **Will updating delete my apps?**
-No. Every build is signed with the same key, so new versions install as updates and keep your data. Uninstalling MyLab does delete them.
+No. Every release is signed with the same private key, so new versions install as updates and keep your data. Uninstalling MyLab does delete them.
+
+**Why did 0.4.0 ask me to uninstall first?**
+Releases before 0.4.0 were signed with a key that was public in this repo. From 0.4.0 on, they're signed with a private key, so Android sees 0.4.0 as a different app. Uninstall the old version once, install 0.4.0, and add your apps again. Later updates install normally.
 
 **The wrong logo was picked. How do I fix it?**
-Edit the app and paste a direct link to the image you want into the GitHub field, for example a `raw.githubusercontent.com/...png` link.
+Edit the app and tap **Search icons** to choose another one, or paste a direct link to the image you want.
 
 ## Versioning
 
@@ -185,5 +209,15 @@ You can also open the folder in **Android Studio** and press **Run**.
 | `.github/workflows/build.yml` | Builds the APK on every app change and publishes a release when `VERSION` changes |
 | `.github/workflows/screenshots.yml` + `scripts/` | Runs the app in an emulator and updates the screenshots |
 
-> [!IMPORTANT]
-> The signing key `app/mylab-shared.jks` is committed on purpose, so every build is signed the same way and installs as an update. It's only for this personal project. Don't reuse it for anything you publish.
+### Signing key
+
+Releases are signed with a private key stored as GitHub Actions secrets. It's never committed to the repo. A release can't be published without it, so every release is signed the same way and installs as an update.
+
+| Secret | Contains |
+|---|---|
+| `SIGNING_KEYSTORE_BASE64` | The keystore file, base64-encoded |
+| `SIGNING_STORE_PASSWORD` | The keystore password |
+| `SIGNING_KEY_ALIAS` | The key name (`mylab`) |
+| `SIGNING_KEY_PASSWORD` | The key password |
+
+Keep a backup of the keystore in a password manager. If it's lost, future updates can't install over existing copies of MyLab. Local and check builds without the secrets use Android's throwaway debug key.

@@ -18,7 +18,9 @@ import java.net.URL
  *  1. A direct image link, if the GitHub field points at one.
  *  2. Logo/icon image files found in the GitHub repo's file tree.
  *  3. The GitHub owner's avatar (for most projects this is the project logo).
- *  4. The app's own website icon (apple-touch-icon / favicon).
+ *  4. An icon from the icon library whose name matches the app name.
+ *  5. The app's own website icon (apple-touch-icon / favicon).
+ * Without a GitHub link, the icon library is tried first.
  */
 object IconFetcher {
     private const val UA = "MyLab-Android"
@@ -33,10 +35,15 @@ object IconFetcher {
         "outline", "grey", "gray", "social", "preview", "screenshot", "enterprise",
     )
 
-    fun fetch(githubUrl: String, appUrl: String): Bitmap? {
+    fun fetch(githubUrl: String, appUrl: String, appName: String = ""): Bitmap? {
         val gh = githubUrl.trim()
         if (gh.isNotEmpty()) {
             for (u in githubCandidates(gh)) download(u)?.let { return it }
+        }
+        if (appName.isNotBlank()) {
+            IconLibrary.exactMatch(appName)?.let { name ->
+                download(IconLibrary.imageUrl(name))?.let { return it }
+            }
         }
         if (appUrl.isNotBlank()) {
             for (u in faviconCandidates(appUrl)) download(u)?.let { return it }
@@ -161,7 +168,7 @@ object IconFetcher {
         return out.distinct()
     }
 
-    private fun download(url: String): Bitmap? = try {
+    fun download(url: String): Bitmap? = try {
         open(url)?.let { c ->
             val bytes = c.inputStream.use { it.readLimited(5_000_000) }
             c.disconnect()
@@ -187,7 +194,7 @@ object IconFetcher {
         )
     }
 
-    private fun getText(url: String, limit: Int, accept: String? = null): String? = try {
+    fun getText(url: String, limit: Int, accept: String? = null): String? = try {
         open(url, accept)?.let { c ->
             val bytes = c.inputStream.use { it.readLimited(limit) }
             c.disconnect()

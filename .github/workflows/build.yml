@@ -45,10 +45,31 @@ jobs:
             echo "release=true" >> "$GITHUB_OUTPUT"
           fi
 
+      # The signing key comes from repository secrets. It is required to publish
+      # a release, so every release is signed with the same private key.
+      - name: Set up signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode --ignore-garbage > "$RUNNER_TEMP/release.jks"
+            echo "SIGNING_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          elif [ "${{ steps.version.outputs.release }}" = "true" ]; then
+            echo "::error title=Signing key missing::Add the SIGNING_* repository secrets before publishing a release. See 'Signing key' in the README."
+            exit 1
+          else
+            echo "::notice title=Unsigned check build::No signing secrets set, so this check build uses a throwaway key."
+          fi
+
       - name: Build release APK
+        env:
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: |
           set -o pipefail
           gradle assembleRelease --no-daemon --stacktrace 2>&1 | tee build.log
+          rm -f "$RUNNER_TEMP/release.jks"
 
       - name: Report build errors
         if: failure()

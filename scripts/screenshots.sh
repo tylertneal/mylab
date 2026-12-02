@@ -79,6 +79,20 @@ demo_mode
 # 4. Add / edit screen
 start .EditAppActivity --es id immich
 shot edit 3
+adb shell input swipe 540 1800 540 600 300
+sleep 1
+
+# 4b. Icon search sheet
+read -r X Y <<< "$(center_of 'Search icons')"
+if [ -n "${X:-}" ]; then
+  adb shell input tap "$X" "$Y"
+  shot icon_search 10
+  adb shell input keyevent KEYCODE_BACK
+fi
+
+# 4c. Settings / app lock
+start .SettingsActivity
+shot settings 3
 
 # 5. Web view, mobile layout, then the overflow menu
 start .WebAppActivity --es id jellyfin

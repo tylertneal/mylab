@@ -25,25 +25,25 @@ android {
         versionName = "$appVersion-alpha"
     }
 
-    // A fixed signing key is committed so every build is signed the same way.
-    // Without it, each CI build would get a random key and Android would refuse
-    // to install updates (you'd have to uninstall and lose your saved apps).
+    // Release signing key: provided by GitHub Actions from repository secrets
+    // (SIGNING_* env vars), never committed. Without it (local builds, checks),
+    // release builds fall back to the throwaway Android debug key.
+    val releaseKeystore = System.getenv("SIGNING_KEYSTORE_FILE")
     signingConfigs {
-        create("shared") {
-            storeFile = file("mylab-shared.jks")
-            storePassword = "android"
-            keyAlias = "mylab"
-            keyPassword = "android"
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = System.getenv("SIGNING_STORE_PASSWORD")
+                keyAlias = System.getenv("SIGNING_KEY_ALIAS")
+                keyPassword = System.getenv("SIGNING_KEY_PASSWORD")
+            }
         }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("shared")
-        }
-        debug {
-            signingConfig = signingConfigs.getByName("shared")
+            signingConfig = signingConfigs.getByName(if (releaseKeystore != null) "release" else "debug")
         }
     }
 
@@ -65,6 +65,8 @@ kotlin {
 }
 
 dependencies {
+    implementation("androidx.biometric:biometric:1.1.0")
+    implementation("androidx.lifecycle:lifecycle-process:2.8.7")
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.activity:activity-ktx:1.9.3")
