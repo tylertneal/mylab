@@ -17,60 +17,80 @@ object IconLibrary {
     private const val CACHE_MS = 7L * 24 * 60 * 60 * 1000
 
     private lateinit var cacheFile: File
-    @Volatile private var names: List<String>? = null
+
+    /** Icon name -> file format ("png", or "webp" when there's no png). */
+    @Volatile private var icons: Map<String, String>? = null
 
     data class Repo(val fullName: String, val avatarUrl: String, val stars: Int)
 
     fun init(context: Context) {
-        cacheFile = File(context.filesDir, "icon_index.txt")
+        cacheFile = File(context.filesDir, "icon_index_v2.txt")
     }
 
-    fun imageUrl(name: String) = "$CDN/png/${Uri.encode(name)}.png"
+    fun imageUrl(name: String): String {
+        val ext = icons?.get(name) ?: "png"
+        return "$CDN/$ext/${Uri.encode(name)}.$ext"
+    }
 
     @Synchronized
-    private fun allNames(): List<String> {
-        names?.let { return it }
-        val cached = if (cacheFile.exists()) cacheFile.readLines().filter { it.isNotBlank() } else emptyList()
+    private fun allIcons(): Map<String, String> {
+        icons?.let { return it }
+        val cached = if (cacheFile.exists()) parse(cacheFile.readLines()) else emptyMap()
         if (cached.isNotEmpty() && System.currentTimeMillis() - cacheFile.lastModified() < CACHE_MS) {
-            names = cached
+            icons = cached
             return cached
         }
         val fresh = fromTreeJson() ?: fromGitHub()
         if (!fresh.isNullOrEmpty()) {
-            cacheFile.writeText(fresh.joinToString("\n"))
-            names = fresh
+            cacheFile.writeText(fresh.entries.joinToString("\n") { "${it.key}.${it.value}" })
+            icons = fresh
             return fresh
         }
-        return cached // offline: use an old list rather than nothing
+        icons = cached.ifEmpty { null } // offline: use an old list rather than nothing
+        return cached
+    }
+
+    private fun parse(lines: List<String>): Map<String, String> =
+        lines.filter { it.isNotBlank() }.associate { it.substringBeforeLast('.') to it.substringAfterLast('.') }
+
+    /** Combines png and webp files: png preferred, webp when it's the only raster version. */
+    private fun combine(files: Map<String, List<String>>): Map<String, String> {
+        val out = LinkedHashMap<String, String>()
+        for (ext in listOf("png", "webp")) {
+            files[ext].orEmpty().forEach { file ->
+                val name = file.substringAfterLast('/').removeSuffix(".$ext")
+                if (name.isNotBlank() && name !in out) out[name] = ext
+            }
+        }
+        return out
     }
 
     /** The collection publishes a tree.json listing every file by format. */
-    private fun fromTreeJson(): List<String>? = try {
+    private fun fromTreeJson(): Map<String, String>? = try {
         val text = IconFetcher.getText("$CDN/tree.json", 10_000_000) ?: return null
-        val png = JSONObject(text).optJSONArray("png") ?: return null
-        (0 until png.length()).map { png.getString(it).substringAfterLast('/').removeSuffix(".png") }
-            .filter { it.isNotBlank() }
-            .distinct()
+        val json = JSONObject(text)
+        val files = listOf("png", "webp").associateWith { ext ->
+            val arr = json.optJSONArray(ext) ?: JSONArray()
+            (0 until arr.length()).map { arr.getString(it) }
+        }
+        combine(files).ifEmpty { null }
     } catch (_: Exception) {
         null
     }
 
-    /** Fallback: list the repo's png/ folder through the GitHub API. */
-    private fun fromGitHub(): List<String>? = try {
+    /** Fallback: list the repo's png/ and webp/ folders through the GitHub API. */
+    private fun fromGitHub(): Map<String, String>? = try {
         val text = IconFetcher.getText(
             "https://api.github.com/repos/$REPO/git/trees/HEAD?recursive=1",
             30_000_000,
             "application/vnd.github+json"
         ) ?: return null
         val tree = JSONObject(text).getJSONArray("tree")
-        (0 until tree.length()).mapNotNull { i ->
-            val path = tree.getJSONObject(i).optString("path")
-            if (path.startsWith("png/") && path.endsWith(".png")) {
-                path.removePrefix("png/").removeSuffix(".png")
-            } else {
-                null
-            }
-        }.distinct()
+        val paths = (0 until tree.length()).map { tree.getJSONObject(it).optString("path") }
+        val files = listOf("png", "webp").associateWith { ext ->
+            paths.filter { it.startsWith("$ext/") && it.endsWith(".$ext") }
+        }
+        combine(files).ifEmpty { null }
     } catch (_: Exception) {
         null
     }
@@ -85,7 +105,7 @@ object IconLibrary {
         val q = normalize(query)
         if (q.isEmpty()) return emptyList()
         val qs = squash(q)
-        return allNames().mapNotNull { name ->
+        return allIcons().keys.mapNotNull { name ->
             val ns = squash(name)
             val rank = when {
                 name == q || ns == qs -> 0
