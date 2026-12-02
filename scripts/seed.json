@@ -1,5 +1,5 @@
 [
-  {"id": "jellyfin", "name": "Jellyfin", "url": "https://demo.jellyfin.org/stable", "username": "demo", "github": "https://github.com/jellyfin/jellyfin"},
+  {"id": "jellyfin", "name": "Jellyfin", "url": "https://demo.jellyfin.org/stable", "username": "demo", "autoSignIn": true, "github": "https://github.com/jellyfin/jellyfin"},
   {"id": "homeassistant", "name": "Home Assistant", "url": "https://demo.home-assistant.io", "github": "https://github.com/home-assistant/core"},
   {"id": "immich", "name": "Immich", "url": "https://demo.immich.app", "username": "demo@immich.app", "password": "demo", "github": "https://github.com/immich-app/immich"},
   {"id": "nextcloud", "name": "Nextcloud", "url": "https://cloud.home.lan", "github": "https://github.com/nextcloud/server"},

@@ -98,7 +98,7 @@ class WebAppActivity : AppCompatActivity() {
               var did=false;
               if(user&&u&&(force||!user.value)){setv(user,u);did=true;}
               if(pw&&p&&(force||!pw.value)){setv(pw,p);did=true;}
-              if(submit&&did&&pw&&pw.value&&(!user||user.value)){
+              if(submit&&did&&pw&&(pw.value||!p)&&(!user||user.value)){
                 var f=pw.form;
                 var btn=(f||document).querySelector('button[type=submit],input[type=submit]')||
                   (f?f.querySelector('button:not([type=button])'):null);

@@ -74,15 +74,15 @@ start .EditAppActivity --es id immich
 shot edit 3
 
 # 5. Web view, mobile layout, then the overflow menu
-start .WebAppActivity --es id grafana
-shot web_mobile 20
+start .WebAppActivity --es id jellyfin
+shot web_mobile 30
 adb shell input keyevent KEYCODE_MENU
 shot web_menu 2
 adb shell input keyevent KEYCODE_BACK
 
 # 6. Same app in desktop layout
-start .WebAppActivity --es id grafana --ez desktop true
-shot web_desktop 20
+start .WebAppActivity --es id jellyfin --ez desktop true
+shot web_desktop 30
 
 # 7. Login filled in automatically
 start .WebAppActivity --es id immich
@@ -91,4 +91,12 @@ shot autofill 20
 adb shell am force-stop "$PKG"
 mkdir -p logs
 adb logcat -d > logs/logcat.txt || true
+# Surface crashes in the workflow summary (annotations are publicly readable).
+report() {
+  local text
+  text=$(cat | tail -n 45 | sed -e 's/%/%25/g' | sed -e ':a;N;$!ba;s/\n/%0A/g')
+  [ -n "$text" ] && echo "::warning title=$1::$text"
+}
+adb logcat -d -b crash | report "crash log"
+grep -E "AndroidRuntime|lowmemorykiller|Renderer process|render process|am_crash|am_kill|com.mylab" logs/logcat.txt | grep -v "D/" | report "app events"
 ls -la "$OUT"
