@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-java@v4
         with:
@@ -22,6 +24,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.14.3
+
+      # Run 1 was a pre-versioning test build, so run 2 = 0.1.0, run 3 = 0.2.0, ...
+      - name: Work out version
+        id: version
+        run: |
+          minor=$(( GITHUB_RUN_NUMBER - 1 ))
+          if [ "$minor" -lt 1 ]; then minor=1; fi
+          echo "version=0.${minor}.0" >> "$GITHUB_OUTPUT"
 
       - name: Build release APK
         run: |
@@ -35,18 +45,33 @@ jobs:
           echo "::error title=Build failed::${msg}"
 
       - name: Rename APK
-        run: cp app/build/outputs/apk/release/app-release.apk MyLab.apk
+        run: cp app/build/outputs/apk/release/app-release.apk "MyLab-v${{ steps.version.outputs.version }}-alpha.apk"
+
+      - name: Write release notes
+        run: |
+          prev=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || true)
+          range=${prev:+$prev..}HEAD
+          {
+            echo "**Alpha build.** Expect rough edges, and please report anything that breaks."
+            echo
+            echo "### Install"
+            echo "Download **MyLab-v${{ steps.version.outputs.version }}-alpha.apk** below on your Android phone (Android 8.0+) and open it."
+            echo "It installs as an update over any earlier MyLab build, and your saved apps are kept."
+            echo
+            echo "### Changes"
+            git log "$range" --no-merges --pretty="- %s" | grep -v "\[skip ci\]" || echo "- Maintenance"
+          } > notes.md
 
       - uses: actions/upload-artifact@v4
         with:
           name: MyLab-apk
-          path: MyLab.apk
+          path: MyLab-*.apk
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: build-${{ github.run_number }}
-          name: MyLab build ${{ github.run_number }}
-          body: Install MyLab.apk on your Android phone. Built from ${{ github.sha }}.
-          files: MyLab.apk
+          tag_name: v${{ steps.version.outputs.version }}
+          name: MyLab v${{ steps.version.outputs.version }} (alpha)
+          body_path: notes.md
+          files: MyLab-*.apk
           make_latest: true

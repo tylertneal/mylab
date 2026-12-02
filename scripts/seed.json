@@ -1,0 +1,14 @@
+[
+  {"id": "jellyfin", "name": "Jellyfin", "url": "https://demo.jellyfin.org/stable", "username": "demo", "github": "https://github.com/jellyfin/jellyfin"},
+  {"id": "homeassistant", "name": "Home Assistant", "url": "https://demo.home-assistant.io", "github": "https://github.com/home-assistant/core"},
+  {"id": "immich", "name": "Immich", "url": "https://demo.immich.app", "username": "demo@immich.app", "password": "demo", "github": "https://github.com/immich-app/immich"},
+  {"id": "nextcloud", "name": "Nextcloud", "url": "https://cloud.home.lan", "github": "https://github.com/nextcloud/server"},
+  {"id": "portainer", "name": "Portainer", "url": "https://192.168.1.10:9443", "github": "https://github.com/portainer/portainer"},
+  {"id": "pihole", "name": "Pi-hole", "url": "http://192.168.1.2/admin", "github": "https://github.com/pi-hole/pi-hole"},
+  {"id": "paperless", "name": "Paperless-ngx", "url": "http://192.168.1.10:8000", "github": "https://github.com/paperless-ngx/paperless-ngx"},
+  {"id": "grafana", "name": "Grafana", "url": "http://192.168.1.10:3000", "github": "https://github.com/grafana/grafana"},
+  {"id": "adguard", "name": "AdGuard Home", "url": "http://192.168.1.3", "github": "https://github.com/AdguardTeam/AdGuardHome"},
+  {"id": "syncthing", "name": "Syncthing", "url": "http://192.168.1.10:8384", "github": "https://github.com/syncthing/syncthing"},
+  {"id": "gitea", "name": "Gitea", "url": "https://git.home.lan", "github": "https://github.com/go-gitea/gitea"},
+  {"id": "freshrss", "name": "FreshRSS", "url": "http://192.168.1.10:8080", "github": "https://github.com/FreshRSS/FreshRSS"}
+]

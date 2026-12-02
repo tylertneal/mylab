@@ -1,6 +1,7 @@
 package com.mylab.launcher
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
@@ -61,7 +62,30 @@ class MainActivity : AppCompatActivity() {
             addApp()
             true
         }
+        R.id.action_about -> {
+            showAbout()
+            true
+        }
         else -> super.onOptionsItemSelected(item)
+    }
+
+    private fun showAbout() {
+        val version = try {
+            packageManager.getPackageInfo(packageName, 0).versionName ?: ""
+        } catch (_: Exception) {
+            ""
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(getString(R.string.about_title, version))
+            .setMessage(R.string.about_body)
+            .setPositiveButton(android.R.string.ok, null)
+            .setNeutralButton(R.string.about_github) { _, _ ->
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/tylertneal/mylab")))
+                } catch (_: Exception) {
+                }
+            }
+            .show()
     }
 
     private fun addApp() {

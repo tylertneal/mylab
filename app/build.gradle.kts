@@ -5,9 +5,11 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-// GitHub Actions sets GITHUB_RUN_NUMBER, so every CI build gets a higher version
-// and installs as an update over the previous one.
-val buildNumber = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
+// Versioning: every CI build of main bumps the minor version (0.1.0, 0.2.0, 0.3.0, ...).
+// GitHub Actions sets GITHUB_RUN_NUMBER; run 1 was a pre-versioning test build,
+// so run 2 is 0.1.0. versionCode always increases, so each build installs as an update.
+val buildNumber = (System.getenv("GITHUB_RUN_NUMBER") ?: "2").toInt()
+val minorVersion = (buildNumber - 1).coerceAtLeast(1)
 
 android {
     namespace = "com.mylab.launcher"
@@ -18,7 +20,7 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = buildNumber
-        versionName = "1.0.$buildNumber"
+        versionName = "0.$minorVersion.0-alpha"
     }
 
     // A fixed signing key is committed so every build is signed the same way.

@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+# Takes README screenshots on a running emulator. Used by .github/workflows/screenshots.yml.
+# Needs a debug build (the debug manifest exports the screens and adds SeedActivity).
+set -uo pipefail
+
+PKG=com.mylab.launcher
+APK=app/build/outputs/apk/debug/app-debug.apk
+OUT=docs/screenshots
+mkdir -p "$OUT"
+
+adb wait-for-device
+adb install -r "$APK"
+
+# Clean status bar: fixed clock, full battery and signal, no notifications.
+adb shell settings put global sysui_demo_allowed 1
+demo() { adb shell am broadcast -a com.android.systemui.demo -e command "$@" >/dev/null; }
+demo enter
+demo clock -e hhmm 0941
+demo battery -e level 100 -e plugged false
+demo network -e wifi show -e level 4
+demo network -e mobile show -e datatype none -e level 4
+demo notifications -e visible false
+
+shot() { sleep "${2:-2}"; adb exec-out screencap -p > "$OUT/$1.png"; echo "saved $1.png"; }
+start() { adb shell am force-stop "$PKG"; adb shell am start -W -n "$PKG/$1" "${@:2}" >/dev/null; }
+
+# Center of the first on-screen element whose text matches $1.
+center_of() {
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
+  python3 - "$1" <<'EOF'
+import re, sys
+xml = open('/tmp/ui.xml', encoding='utf-8').read()
+for m in re.finditer(r'<node [^>]*>', xml):
+    node = m.group(0)
+    if f'text="{sys.argv[1]}"' in node:
+        x1, y1, x2, y2 = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', node).groups())
+        print((x1 + x2) // 2, (y1 + y2) // 2)
+        break
+EOF
+}
+
+# Seed the demo apps; icons are fetched by the app itself from GitHub.
+SEED=$(base64 -w0 scripts/seed.json)
+adb shell am start -W -n "$PKG/.SeedActivity" --es seed "$SEED" >/dev/null
+for _ in $(seq 1 90); do
+  adb shell run-as "$PKG" ls files/seed_done >/dev/null 2>&1 && break
+  sleep 2
+done
+echo "seeded"
+
+# 1. Home grid (light)
+start .MainActivity
+shot home 3
+
+# 2. Long-press menu on an icon
+read -r X Y <<< "$(center_of 'Immich')"
+if [ -n "${X:-}" ]; then
+  adb shell input swipe "$X" "$Y" "$X" "$Y" 1000
+  shot app_menu 2
+  adb shell input keyevent KEYCODE_BACK
+fi
+
+# 3. Home grid (dark)
+adb shell cmd uimode night yes
+sleep 2
+start .MainActivity
+shot home_dark 3
+adb shell cmd uimode night no
+sleep 2
+
+# 4. Add / edit screen
+start .EditAppActivity --es id immich
+shot edit 3
+
+# 5. Web view, mobile layout, then the overflow menu
+start .WebAppActivity --es id homeassistant
+shot web_mobile 20
+adb shell input keyevent KEYCODE_MENU
+shot web_menu 2
+adb shell input keyevent KEYCODE_BACK
+
+# 6. Same app in desktop layout
+start .WebAppActivity --es id homeassistant --ez desktop true
+shot web_desktop 20
+
+# 7. Login filled in automatically
+start .WebAppActivity --es id immich
+shot autofill 15
+
+adb shell am force-stop "$PKG"
+ls -la "$OUT"

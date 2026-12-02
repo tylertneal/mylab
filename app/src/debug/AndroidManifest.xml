@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds only: lets the screenshot script seed demo data and open
+     screens directly with `adb shell am start`. Release builds don't include this. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <activity
+            android:name=".SeedActivity"
+            android:exported="true" />
+        <activity
+            android:name=".EditAppActivity"
+            android:exported="true"
+            tools:replace="android:exported" />
+        <activity
+            android:name=".WebAppActivity"
+            android:exported="true"
+            tools:replace="android:exported" />
+    </application>
+</manifest>

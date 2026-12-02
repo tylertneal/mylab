@@ -3,6 +3,10 @@
 
     <!-- Home grid -->
     <string name="action_add">Add app</string>
+    <string name="action_about">About</string>
+    <string name="about_title">MyLab %1$s</string>
+    <string name="about_body">All your self-hosted tools in one place.\n\nThis is an early alpha build. Updates are published on GitHub.</string>
+    <string name="about_github">View on GitHub</string>
     <string name="empty_title">No apps yet</string>
     <string name="empty_body">Tap + to add your first self-hosted tool.</string>
     <string name="menu_open_desktop">Open desktop site</string>
