@@ -5,11 +5,13 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-// Versioning: every CI build of main bumps the minor version (0.1.0, 0.2.0, 0.3.0, ...).
-// GitHub Actions sets GITHUB_RUN_NUMBER; run 1 was a pre-versioning test build,
-// so run 2 is 0.1.0. versionCode always increases, so each build installs as an update.
-val buildNumber = (System.getenv("GITHUB_RUN_NUMBER") ?: "2").toInt()
-val minorVersion = (buildNumber - 1).coerceAtLeast(1)
+// Versioning: the version lives in the VERSION file at the repo root (e.g. 0.4.1).
+// Bump it to publish a release: patch (0.4.0 -> 0.4.1) for fixes, minor (0.4.1 -> 0.5.0)
+// for new features. versionCode is derived from it, so each release installs as an update.
+val appVersion = rootProject.file("VERSION").readText().trim()
+val versionParts = appVersion.split(".").map { it.toInt() }
+require(versionParts.size == 3) { "VERSION must look like 0.4.1, got '$appVersion'" }
+val appVersionCode = versionParts[0] * 10000 + versionParts[1] * 100 + versionParts[2]
 
 android {
     namespace = "com.mylab.launcher"
@@ -19,8 +21,8 @@ android {
         applicationId = "com.mylab.launcher"
         minSdk = 26
         targetSdk = 35
-        versionCode = buildNumber
-        versionName = "0.$minorVersion.0-alpha"
+        versionCode = appVersionCode
+        versionName = "$appVersion-alpha"
     }
 
     // A fixed signing key is committed so every build is signed the same way.

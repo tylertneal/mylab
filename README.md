@@ -25,7 +25,7 @@ An Android launcher for your homelab: each tool gets an icon, opens in a mobile-
 If you self-host, you probably have a dozen bookmarks like `http://192.168.1.10:8096`, a password manager full of logins, and a browser that keeps showing you the desktop layout. MyLab replaces all of that with one home screen made for your homelab.
 
 > [!NOTE]
-> MyLab is in **alpha**. It works, but expect rough edges. Version numbers start at 0.1.0 and go up with each build. See [Versioning](#versioning).
+> MyLab is in **alpha**. It works, but expect rough edges. See [Versioning](#versioning) for how releases are numbered.
 
 ## Features
 
@@ -151,7 +151,19 @@ Edit the app and paste a direct link to the image you want into the GitHub field
 
 ## Versioning
 
-MyLab is in **alpha**. Every build of `main` that changes the app publishes a new release, and the minor version goes up each time: `0.1.0`, `0.2.0`, `0.3.0` and so on. Releases are tagged `v0.x.0` and include a list of changes. Version `1.0.0` will mark the first stable release.
+MyLab is in **alpha** and uses [semantic versioning](https://semver.org): `MAJOR.MINOR.PATCH`.
+
+| Change | Example | When |
+|---|---|---|
+| **Patch** | `0.3.0` → `0.3.1` | Bug fixes and small tweaks |
+| **Minor** | `0.3.1` → `0.4.0` | New features |
+| **Major** | `0.9.0` → `1.0.0` | First stable release |
+
+### Publishing a release
+
+The current version is in the [`VERSION`](VERSION) file. To publish a release, change that number and push to `main`. GitHub Actions builds the APK, tags it `v<version>` and publishes it with a list of changes since the last release.
+
+Pushes that don't change `VERSION` still build the app to check it compiles, but they don't publish anything.
 
 ## Building from source
 
@@ -169,7 +181,8 @@ You can also open the folder in **Android Studio** and press **Run**.
 | Path | What's there |
 |---|---|
 | `app/src/main/java/com/mylab/launcher/` | App code: grid (`MainActivity`), add/edit (`EditAppActivity`), web view (`WebAppActivity`), icon lookup (`IconFetcher`), encryption (`Crypto`) |
-| `.github/workflows/build.yml` | Builds, versions and publishes the APK when the app changes |
+| `VERSION` | The current version. Change it to publish a release |
+| `.github/workflows/build.yml` | Builds the APK on every app change and publishes a release when `VERSION` changes |
 | `.github/workflows/screenshots.yml` + `scripts/` | Runs the app in an emulator and updates the screenshots |
 
 > [!IMPORTANT]
