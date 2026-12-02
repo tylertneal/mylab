@@ -14,12 +14,17 @@ adb install -r "$APK"
 # Clean status bar: fixed clock, full battery and signal, no notifications.
 adb shell settings put global sysui_demo_allowed 1
 demo() { adb shell am broadcast -a com.android.systemui.demo -e command "$@" >/dev/null; }
-demo enter
-demo clock -e hhmm 0941
-demo battery -e level 100 -e plugged false
-demo network -e wifi show -e level 4
-demo network -e mobile show -e datatype none -e level 4
-demo notifications -e visible false
+demo_mode() {
+  demo enter
+  demo clock -e hhmm 0941
+  demo battery -e level 100 -e plugged false
+  demo network -e wifi show -e level 4
+  demo network -e mobile show -e datatype none -e level 4
+  demo notifications -e visible false
+}
+adb shell cmd notification post -S bigtext -t x x x >/dev/null 2>&1; adb shell cmd notification cancel x >/dev/null 2>&1
+sleep 10   # let System UI finish starting, or it ignores demo mode
+demo_mode
 
 shot() { sleep "${2:-2}"; adb exec-out screencap -p > "$OUT/$1.png"; echo "saved $1.png"; }
 start() { adb shell am force-stop "$PKG"; adb shell am start -W -n "$PKG/$1" "${@:2}" >/dev/null; }
@@ -50,6 +55,7 @@ done
 echo "seeded"
 
 # 1. Home grid (light)
+demo_mode
 start .MainActivity
 shot home 3
 
@@ -68,6 +74,7 @@ start .MainActivity
 shot home_dark 3
 adb shell cmd uimode night no
 sleep 2
+demo_mode
 
 # 4. Add / edit screen
 start .EditAppActivity --es id immich
