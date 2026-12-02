@@ -99,6 +99,16 @@ class IconSearchSheet(
         progress.isVisible = true
         io.execute {
             val icons = IconLibrary.search(q).map { Row.Icon(it.replace('-', ' '), IconLibrary.imageUrl(it), null) }
+                .toMutableList()
+            // If the main library has no exact match, offer the selfh.st icon of that name.
+            val hasExact = IconLibrary.exactMatch(q) != null
+            val extra = if (hasExact) null else IconLibrary.selfhstUrl(q)
+            if (extra != null) {
+                IconFetcher.download(extra)?.let { bmp ->
+                    thumbs.put(extra, bmp)
+                    icons.add(0, Row.Icon(q, extra, null))
+                }
+            }
             val repos = IconLibrary.searchRepos(q).map {
                 val sep = if (it.avatarUrl.contains('?')) "&" else "?"
                 Row.Icon(it.fullName, "${it.avatarUrl}${sep}s=128", "https://github.com/${it.fullName}")

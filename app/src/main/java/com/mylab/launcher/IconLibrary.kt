@@ -126,6 +126,15 @@ object IconLibrary {
         return search(appName, 5).firstOrNull { squash(it) == q }
     }
 
+    /**
+     * Second source: the selfh.st icon set (github.com/selfhst/icons). Used for an
+     * exact name match when the main library has no raster version of an icon.
+     */
+    fun selfhstUrl(appName: String): String? {
+        val slug = normalize(appName)
+        return if (slug.isEmpty()) null else "https://cdn.jsdelivr.net/gh/selfhst/icons/png/$slug.png"
+    }
+
     /** GitHub projects matching [query], most-starred first. */
     fun searchRepos(query: String): List<Repo> = try {
         val text = IconFetcher.getText(

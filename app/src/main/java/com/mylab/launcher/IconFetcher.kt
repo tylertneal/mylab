@@ -44,6 +44,7 @@ object IconFetcher {
             IconLibrary.exactMatch(appName)?.let { name ->
                 download(IconLibrary.imageUrl(name))?.let { return it }
             }
+            IconLibrary.selfhstUrl(appName)?.let { url -> download(url)?.let { return it } }
         }
         if (appUrl.isNotBlank()) {
             for (u in faviconCandidates(appUrl)) download(u)?.let { return it }
