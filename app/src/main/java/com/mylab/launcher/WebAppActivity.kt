@@ -15,13 +15,14 @@ import android.os.Environment
 import android.os.Handler
 import android.os.Looper
 import android.os.PersistableBundle
-import android.os.SystemClock
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.HttpAuthHandler
+import android.webkit.JavascriptInterface
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.SslErrorHandler
 import android.webkit.URLUtil
 import android.webkit.ValueCallback
@@ -52,7 +53,6 @@ class WebAppActivity : AppCompatActivity() {
         const val EXTRA_ID = "id"
         const val EXTRA_DESKTOP = "desktop"
         private const val STATE_DESKTOP = "desktop"
-        private val AUTOFILL_TOKEN = Any()
 
         private const val DESKTOP_VIEWPORT_JS = """
             (function(){
@@ -124,6 +124,7 @@ class WebAppActivity : AppCompatActivity() {
     private var homeHost: String? = null
     private var authAttempts = 0
     private var autoSubmitted = false
+    private var webDestroyed = false
     private val sslAllowed = mutableSetOf<String>()
     private val pendingSsl = mutableMapOf<String, MutableList<SslErrorHandler>>()
     private var fileCallback: ValueCallback<Array<Uri>>? = null
@@ -198,6 +199,7 @@ class WebAppActivity : AppCompatActivity() {
         applyUserAgent()
         web.webViewClient = Client()
         web.webChromeClient = Chrome()
+        web.addJavascriptInterface(Bridge(), "MyLabBridge")
         web.setDownloadListener { url, ua, contentDisposition, mime, _ ->
             download(url, ua, contentDisposition, mime)
         }
@@ -222,28 +224,41 @@ class WebAppActivity : AppCompatActivity() {
 
     // ---- Login autofill ----
 
-    private fun scheduleAutofill() {
-        if (!hasLogin) return
-        handler.removeCallbacksAndMessages(AUTOFILL_TOKEN)
-        // Single-page apps often draw the login form after the page "finishes",
-        // so try a few times over the first few seconds.
-        for (delay in longArrayOf(0, 600, 1500, 3000)) {
-            handler.postAtTime({ fillLogin(manual = false) }, AUTOFILL_TOKEN, SystemClock.uptimeMillis() + delay)
+    /**
+     * Starts a watcher inside the page that checks every 0.5 s (for up to 20 s) for a
+     * login form and fills it as soon as it appears. Single-page apps often draw the
+     * form well after the page has "finished" loading, so a one-off attempt misses it.
+     */
+    private fun startAutofillWatcher() {
+        if (!hasLogin || !isHome(web.url)) return
+        val submit = entry.autoSignIn && !autoSubmitted
+        val js = "(function(fill,u,p,submit){" +
+            "if(window.__mylabTimer){clearInterval(window.__mylabTimer);}" +
+            "var n=0;" +
+            "var t=setInterval(function(){" +
+            "n++;var r;try{r=fill(u,p,false,submit);}catch(e){r='none';}" +
+            "if(r!=='none'){clearInterval(t);window.__mylabTimer=null;" +
+            "if(window.MyLabBridge){MyLabBridge.onResult(r);}}" +
+            "else if(n>=40){clearInterval(t);window.__mylabTimer=null;}" +
+            "},500);" +
+            "window.__mylabTimer=t;" +
+            "})(" + FILL_JS + "," + JSONObject.quote(entry.username) + "," +
+            JSONObject.quote(password) + "," + submit + ")"
+        web.evaluateJavascript(js, null)
+    }
+
+    /** Called from the page's autofill watcher. Only records the result, nothing else. */
+    private inner class Bridge {
+        @JavascriptInterface
+        fun onResult(result: String) {
+            runOnUiThread { if (result == "submitted") autoSubmitted = true }
         }
     }
 
     private fun fillLogin(manual: Boolean) {
-        // Only auto-fill on the app's own address, never on a page it redirected to.
-        if (!manual && !isHome(web.url)) return
-        val submit = entry.autoSignIn && !manual && !autoSubmitted
-        val js = "($FILL_JS)(${JSONObject.quote(entry.username)},${JSONObject.quote(password)},$manual,$submit)"
+        val js = "($FILL_JS)(${JSONObject.quote(entry.username)},${JSONObject.quote(password)},$manual,false)"
         web.evaluateJavascript(js) { raw ->
-            val result = raw?.trim('"') ?: ""
-            if (result == "filled" || result == "present" || result == "submitted") {
-                handler.removeCallbacksAndMessages(AUTOFILL_TOKEN)
-            }
-            if (result == "submitted") autoSubmitted = true
-            if (manual && result == "none") toast(R.string.no_login_form)
+            if (manual && raw?.trim('"') == "none") toast(R.string.no_login_form)
         }
     }
 
@@ -283,7 +298,20 @@ class WebAppActivity : AppCompatActivity() {
         override fun onPageFinished(view: WebView, url: String) {
             if (desktop) view.evaluateJavascript(DESKTOP_VIEWPORT_JS, null)
             CookieManager.getInstance().flush()
-            scheduleAutofill()
+            startAutofillWatcher()
+        }
+
+        override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+            // The page's renderer crashed or was killed for memory. Without this the
+            // whole app would close; instead, throw the WebView away and start fresh.
+            if (view === web) {
+                webDestroyed = true
+                (view.parent as? ViewGroup)?.removeView(view)
+                view.destroy()
+                toast(R.string.page_crashed)
+                recreate()
+            }
+            return true
         }
 
         override fun onReceivedHttpAuthRequest(
@@ -473,17 +501,17 @@ class WebAppActivity : AppCompatActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        if (::web.isInitialized) web.saveState(outState)
+        if (::web.isInitialized && !webDestroyed) web.saveState(outState)
         outState.putBoolean(STATE_DESKTOP, desktop)
     }
 
     override fun onResume() {
         super.onResume()
-        if (::web.isInitialized) web.onResume()
+        if (::web.isInitialized && !webDestroyed) web.onResume()
     }
 
     override fun onPause() {
-        if (::web.isInitialized) web.onPause()
+        if (::web.isInitialized && !webDestroyed) web.onPause()
         CookieManager.getInstance().flush()
         super.onPause()
     }
@@ -492,7 +520,7 @@ class WebAppActivity : AppCompatActivity() {
         handler.removeCallbacksAndMessages(null)
         pendingSsl.values.flatten().forEach { it.cancel() }
         pendingSsl.clear()
-        if (::web.isInitialized) {
+        if (::web.isInitialized && !webDestroyed) {
             (web.parent as? ViewGroup)?.removeView(web)
             web.destroy()
         }

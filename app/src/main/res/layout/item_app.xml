@@ -26,5 +26,7 @@
         android:ellipsize="end"
         android:gravity="center"
         android:maxLines="2"
-        android:textAppearance="?attr/textAppearanceLabelLarge" />
+        android:breakStrategy="simple"
+        android:hyphenationFrequency="none"
+        android:textAppearance="?attr/textAppearanceLabelMedium" />
 </LinearLayout>

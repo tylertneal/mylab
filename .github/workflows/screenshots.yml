@@ -58,7 +58,9 @@ jobs:
         if: always()
         with:
           name: screenshots
-          path: docs/screenshots
+          path: |
+            docs/screenshots
+            logs
 
       - name: Commit screenshots
         run: |

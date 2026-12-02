@@ -30,7 +30,7 @@ object IconFetcher {
     )
     private val PENALTY_WORDS = listOf(
         "banner", "wordmark", "horizontal", "text", "dark", "black", "white", "mono",
-        "outline", "grey", "gray", "social", "preview", "screenshot",
+        "outline", "grey", "gray", "social", "preview", "screenshot", "enterprise",
     )
 
     fun fetch(githubUrl: String, appUrl: String): Bitmap? {

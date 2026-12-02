@@ -74,19 +74,21 @@ start .EditAppActivity --es id immich
 shot edit 3
 
 # 5. Web view, mobile layout, then the overflow menu
-start .WebAppActivity --es id homeassistant
+start .WebAppActivity --es id grafana
 shot web_mobile 20
 adb shell input keyevent KEYCODE_MENU
 shot web_menu 2
 adb shell input keyevent KEYCODE_BACK
 
 # 6. Same app in desktop layout
-start .WebAppActivity --es id homeassistant --ez desktop true
+start .WebAppActivity --es id grafana --ez desktop true
 shot web_desktop 20
 
 # 7. Login filled in automatically
 start .WebAppActivity --es id immich
-shot autofill 15
+shot autofill 20
 
 adb shell am force-stop "$PKG"
+mkdir -p logs
+adb logcat -d > logs/logcat.txt || true
 ls -la "$OUT"

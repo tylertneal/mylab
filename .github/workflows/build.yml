@@ -3,6 +3,12 @@ name: Build APK
 on:
   push:
     branches: [main]
+    # Docs-only changes don't publish a new version.
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "scripts/**"
+      - ".github/workflows/screenshots.yml"
   workflow_dispatch:
 
 permissions:
