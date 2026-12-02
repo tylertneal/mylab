@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/action_refresh"
+        android:icon="@drawable/ic_refresh"
+        android:title="@string/action_refresh"
+        app:showAsAction="always" />
+    <item
+        android:id="@+id/action_desktop"
+        android:checkable="true"
+        android:title="@string/action_desktop"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_home"
+        android:title="@string/action_home"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_fill"
+        android:title="@string/action_fill"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_copy_user"
+        android:title="@string/action_copy_user"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_copy_password"
+        android:title="@string/action_copy_password"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_browser"
+        android:title="@string/action_browser"
+        app:showAsAction="never" />
+</menu>

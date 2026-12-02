@@ -1,0 +1,10 @@
+<resources>
+    <style name="Theme.MyLab" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/brand</item>
+    </style>
+
+    <style name="ShapeAppearance.MyLab.Icon" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">18dp</item>
+    </style>
+</resources>

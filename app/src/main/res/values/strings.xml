@@ -1,0 +1,62 @@
+<resources>
+    <string name="app_name">MyLab</string>
+
+    <!-- Home grid -->
+    <string name="action_add">Add app</string>
+    <string name="empty_title">No apps yet</string>
+    <string name="empty_body">Tap + to add your first self-hosted tool.</string>
+    <string name="menu_open_desktop">Open desktop site</string>
+    <string name="menu_edit">Edit</string>
+    <string name="menu_add_home">Add to home screen</string>
+    <string name="menu_move_earlier">Move earlier</string>
+    <string name="menu_move_later">Move later</string>
+    <string name="menu_delete">Delete</string>
+    <string name="delete_title">Delete %1$s?</string>
+    <string name="delete_message">Its saved login will be removed from this phone.</string>
+    <string name="delete_confirm">Delete</string>
+    <string name="pin_unsupported">Your launcher doesn\'t support shortcuts</string>
+
+    <!-- Add / edit -->
+    <string name="title_add">Add app</string>
+    <string name="title_edit">Edit app</string>
+    <string name="action_save">Save</string>
+    <string name="label_name">Name</string>
+    <string name="label_url">URL</string>
+    <string name="helper_url">e.g. https://jellyfin.home.lan or http://192.168.1.10:8096</string>
+    <string name="section_login">Login (optional)</string>
+    <string name="label_username">Username</string>
+    <string name="label_password">Password</string>
+    <string name="auto_sign_in">Sign in automatically</string>
+    <string name="auto_sign_in_help">Fills in your login and presses the sign-in button for you. When off, your login is still filled in.</string>
+    <string name="trust_certs">Trust self-signed certificate</string>
+    <string name="trust_certs_help">Skip the certificate warning for this app\'s address.</string>
+    <string name="section_icon">Icon</string>
+    <string name="label_github">GitHub URL</string>
+    <string name="helper_github">The project\'s repo, e.g. https://github.com/jellyfin/jellyfin. Used to find its logo.</string>
+    <string name="fetch_icon">Find icon</string>
+    <string name="icon_hint">If nothing is found on GitHub, the site\'s own icon or a letter is used.</string>
+    <string name="need_github_or_url">Enter a GitHub or app URL first</string>
+    <string name="icon_not_found">No icon found. A letter icon will be used.</string>
+    <string name="error_name">Enter a name</string>
+    <string name="error_url">Enter a valid web address</string>
+
+    <!-- Web view -->
+    <string name="action_refresh">Refresh</string>
+    <string name="action_desktop">Desktop site</string>
+    <string name="action_home">Go to start page</string>
+    <string name="action_fill">Fill in login</string>
+    <string name="action_copy_user">Copy username</string>
+    <string name="action_copy_password">Copy password</string>
+    <string name="action_browser">Open in browser</string>
+    <string name="copied">Copied</string>
+    <string name="no_login_form">No login form found on this page</string>
+    <string name="login_rejected">Login was rejected</string>
+    <string name="ssl_title">Untrusted certificate</string>
+    <string name="ssl_message">The certificate for %1$s isn\'t trusted. That\'s normal for a self-signed certificate on a home server. Continue only if this is your server.</string>
+    <string name="ssl_continue">Continue</string>
+    <string name="ssl_always">Always trust</string>
+    <string name="downloading">Downloading %1$s</string>
+    <string name="download_unsupported">This download can\'t be saved from here</string>
+    <string name="no_browser">No browser app found</string>
+    <string name="no_app_for_link">No app can open this link</string>
+</resources>
