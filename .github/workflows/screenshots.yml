@@ -34,6 +34,26 @@ jobs:
         with:
           gradle-version: 8.14.3
 
+      - name: Check icon library index
+        run: |
+          curl -sSL https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/tree.json -o tree.json || true
+          python3 - <<'PY'
+          import json
+          try:
+              d = json.load(open("tree.json"))
+          except Exception as e:
+              print(f"::warning title=Icon index::tree.json unreadable: {e}")
+              raise SystemExit
+          if isinstance(d, dict):
+              info = {k: (len(v) if isinstance(v, list) else type(v).__name__) for k, v in d.items()}
+              png = d.get("png", [])
+              sample = png[:5] if isinstance(png, list) else str(png)[:200]
+              has = [x for x in png if "immich" in str(x)][:10] if isinstance(png, list) else []
+              print(f"::warning title=Icon index::keys={info} sample={sample} immich={has}")
+          else:
+              print(f"::warning title=Icon index::type={type(d).__name__} len={len(d)} sample={str(d)[:300]}")
+          PY
+
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon
 

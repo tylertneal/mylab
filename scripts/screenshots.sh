@@ -45,6 +45,13 @@ for m in re.finditer(r'<node [^>]*>', xml):
 EOF
 }
 
+# Wait until the emulator can actually reach the internet before seeding.
+for _ in $(seq 1 45); do
+  adb shell ping -c 1 -W 2 cdn.jsdelivr.net >/dev/null 2>&1 && break
+  sleep 2
+done
+echo "network ready"
+
 # Seed the demo apps; icons are fetched by the app itself from GitHub.
 SEED=$(base64 -w0 scripts/seed.json)
 adb shell am start -W -n "$PKG/.SeedActivity" --es seed "$SEED" >/dev/null
