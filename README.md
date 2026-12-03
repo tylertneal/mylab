@@ -8,8 +8,8 @@
 
 An Android launcher for your homelab: each tool gets an icon, opens in a mobile-friendly view, and can sign you in automatically.
 
-[![Latest release](https://img.shields.io/github/v/release/tylertneal/mylab?include_prereleases&label=release&color=3949AB)](https://github.com/tylertneal/mylab/releases/latest)
-[![Build](https://img.shields.io/github/actions/workflow/status/tylertneal/mylab/build.yml?branch=main&label=build)](https://github.com/tylertneal/mylab/actions/workflows/build.yml)
+[![Latest release](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Ftylertneal%2Fmylab%2Fmain%2Fdocs%2Fbadges%2Frelease.json)](https://github.com/tylertneal/mylab/releases/latest)
+[![Build](https://github.com/tylertneal/mylab/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/tylertneal/mylab/actions/workflows/build.yml)
 ![Status](https://img.shields.io/badge/status-alpha-orange)
 ![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.1-7F52FF?logo=kotlin&logoColor=white)
