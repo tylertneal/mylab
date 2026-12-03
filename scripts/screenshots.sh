@@ -8,6 +8,12 @@ APK=app/build/outputs/apk/debug/app-debug.apk
 OUT=docs/screenshots
 mkdir -p "$OUT"
 
+# Local demo login page for the auto-fill screenshot. The emulator reaches
+# this machine at 10.0.2.2, so no public demo site (or its banners) is needed.
+python3 -m http.server 8080 --directory scripts/demo-site >/dev/null 2>&1 &
+DEMO_PID=$!
+trap 'kill $DEMO_PID 2>/dev/null' EXIT
+
 adb wait-for-device
 adb install -r "$APK"
 
@@ -113,8 +119,8 @@ start .WebAppActivity --es id jellyfin --ez desktop true
 shot web_desktop 30
 
 # 7. Login filled in automatically
-start .WebAppActivity --es id paperless
-shot autofill 20
+start .WebAppActivity --es id homeserver
+shot autofill 12
 
 adb shell am force-stop "$PKG"
 mkdir -p logs
