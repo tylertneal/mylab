@@ -31,7 +31,7 @@ If you self-host, you probably have a dozen bookmarks like `http://192.168.1.10:
 
 | | |
 |---|---|
-| 🧩 **One home for every tool** | A scrolling grid of icons for all your services. Long-press to edit, reorder, delete or pin to your phone's home screen. |
+| 🧩 **One home for every tool** | A scrolling grid of icons for all your services, with 3 to 6 apps per row. Long-press to edit, reorder, delete or pin to your phone's home screen. |
 | 🔎 **Icon search** | Search for any app's logo by name, right inside MyLab, from a library of thousands of self-hosted app icons and GitHub projects. Or skip it, and MyLab picks one automatically. |
 | 📱 **Mobile view first** | Every tool opens in a clean, full-screen mobile view. Switch to the **desktop site** only when you want it. |
 | 🔐 **Automatic sign-in** | Saves your username and password, fills them in for you, and can press the sign-in button too. Works with HTTP basic auth as well. |
@@ -97,6 +97,7 @@ Then tap ✓ to save.
 - **Tap** an icon to open the tool in mobile view.
 - In an open tool, use **⋮** for **Desktop site**, **Fill in login**, **Copy password**, **Open in browser** and more.
 - **Long-press** an icon to open the desktop site directly, edit, reorder, delete, or add it to your home screen.
+- **Change how many apps fit per row** in ⋮ → **Settings** → **Apps per row**.
 - **Lock the app** in ⋮ → **Settings** → **App lock**.
 
 ## How it works

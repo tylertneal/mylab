@@ -12,6 +12,7 @@ class MyLabApp : Application() {
         AppStore.init(this)
         AppLock.init(this)
         IconLibrary.init(this)
+        HomePrefs.init(this)
         // Use the phone's Material You wallpaper colors where available (Android 12+).
         DynamicColors.applyToActivitiesIfAvailable(this)
         // Track when MyLab goes to / comes back from the background for the app lock.

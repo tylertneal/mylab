@@ -7,6 +7,7 @@ import android.widget.RadioButton
 import androidx.core.view.isVisible
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.materialswitch.MaterialSwitch
 
 class SettingsActivity : SecureActivity() {
@@ -58,6 +59,16 @@ class SettingsActivity : SecureActivity() {
         delayNow.setOnClickListener { AppLock.relockDelayMs = 0L }
         delay1.setOnClickListener { AppLock.relockDelayMs = 60_000L }
         delay5.setOnClickListener { AppLock.relockDelayMs = 300_000L }
+
+        // Apps per row
+        val columnButtons = mapOf(
+            R.id.cols_0 to 0, R.id.cols_3 to 3, R.id.cols_4 to 4, R.id.cols_5 to 5, R.id.cols_6 to 6,
+        )
+        val columnsGroup = findViewById<MaterialButtonToggleGroup>(R.id.columns_group)
+        columnsGroup.check(columnButtons.entries.firstOrNull { it.value == HomePrefs.columns }?.key ?: R.id.cols_0)
+        columnsGroup.addOnButtonCheckedListener { _, id, checked ->
+            if (checked) HomePrefs.columns = columnButtons[id] ?: 0
+        }
 
         refresh()
     }

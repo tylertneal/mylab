@@ -20,6 +20,7 @@ import kotlin.math.max
 class MainActivity : SecureActivity() {
     private lateinit var adapter: AppGridAdapter
     private lateinit var emptyView: View
+    private lateinit var layoutManager: GridLayoutManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -34,9 +35,8 @@ class MainActivity : SecureActivity() {
             onLongClick = { entry, view -> showAppMenu(entry, view) },
         )
         val grid = findViewById<RecyclerView>(R.id.grid)
-        val dm = resources.displayMetrics
-        val columns = max(3, (dm.widthPixels / dm.density / 92f).toInt())
-        grid.layoutManager = GridLayoutManager(this, columns)
+        layoutManager = GridLayoutManager(this, 4)
+        grid.layoutManager = layoutManager
         grid.adapter = adapter
     }
 
@@ -45,7 +45,19 @@ class MainActivity : SecureActivity() {
         refresh()
     }
 
+    /** Applies the "Apps per row" setting and sizes icons to fit their cells. */
+    private fun applyColumns() {
+        val dm = resources.displayMetrics
+        val usableDp = dm.widthPixels / dm.density - 16f // grid side padding
+        val columns = HomePrefs.columns.takeIf { it > 0 } ?: max(3, (usableDp / 92f).toInt())
+        layoutManager.spanCount = columns
+        val cellDp = usableDp / columns
+        val iconDp = (cellDp - 20f).coerceIn(40f, 64f)
+        adapter.iconSizePx = (iconDp * dm.density).toInt()
+    }
+
     private fun refresh() {
+        applyColumns()
         val apps = AppStore.all()
         adapter.submit(apps)
         emptyView.isVisible = apps.isEmpty()

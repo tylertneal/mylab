@@ -72,6 +72,10 @@
 
     <!-- Settings / app lock -->
     <string name="settings_title">Settings</string>
+    <string name="home_section">Home screen</string>
+    <string name="home_columns">Apps per row</string>
+    <string name="home_columns_auto">Auto</string>
+    <string name="home_columns_help">Auto fits as many as your screen comfortably holds. Icons shrink a little at 5 or 6 per row.</string>
     <string name="lock_section">App lock</string>
     <string name="lock_switch">Lock MyLab</string>
     <string name="lock_switch_help">Ask for your fingerprint, face or a password when MyLab opens. Showing or copying a saved password also needs a recent unlock, and screenshots of MyLab are blocked.</string>

@@ -42,7 +42,9 @@ object Icons {
     /** Shows a real logo with some padding, or a full-bleed letter tile. */
     fun applyTo(view: ShapeableImageView, logo: Bitmap?, name: String) {
         if (logo != null) {
-            val p = (view.resources.displayMetrics.density * 9).toInt()
+            val size = view.layoutParams?.width?.takeIf { it > 0 }
+                ?: (view.resources.displayMetrics.density * 64).toInt()
+            val p = (size * 0.14f).toInt()
             view.setContentPadding(p, p, p, p)
             view.setImageBitmap(logo)
         } else {
