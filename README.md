@@ -65,7 +65,7 @@ If you self-host, you probably have a dozen bookmarks like `http://192.168.1.10:
   </tr>
 </table>
 
-<sub>Screenshots are taken automatically from the real app in an Android emulator on every change (see <a href=".github/workflows/screenshots.yml">screenshots.yml</a>), using public demo sites.</sub>
+<sub>Screenshots are taken automatically from the real app in an Android emulator on every change (see <a href=".github/workflows/screenshots.yml">screenshots.yml</a>). They use public demo sites, plus a local demo login page for the auto-fill example.</sub>
 
 ## Getting started
 
