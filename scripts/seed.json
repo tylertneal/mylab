@@ -5,7 +5,7 @@
   {"id": "nextcloud", "name": "Nextcloud", "url": "https://cloud.home.lan"},
   {"id": "portainer", "name": "Portainer", "url": "https://192.168.1.10:9443"},
   {"id": "pihole", "name": "Pi-hole", "url": "http://192.168.1.2/admin"},
-  {"id": "paperless", "name": "Paperless-ngx", "url": "http://192.168.1.10:8000", "github": "https://github.com/paperless-ngx/paperless-ngx"},
+  {"id": "paperless", "name": "Paperless-ngx", "url": "https://demo.paperless-ngx.com", "username": "demo", "password": "demo", "github": "https://github.com/paperless-ngx/paperless-ngx"},
   {"id": "grafana", "name": "Grafana", "url": "https://play.grafana.org"},
   {"id": "adguard", "name": "AdGuard Home", "url": "http://192.168.1.3"},
   {"id": "syncthing", "name": "Syncthing", "url": "http://192.168.1.10:8384"},

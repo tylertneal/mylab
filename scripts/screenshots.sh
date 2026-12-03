@@ -113,7 +113,7 @@ start .WebAppActivity --es id jellyfin --ez desktop true
 shot web_desktop 30
 
 # 7. Login filled in automatically
-start .WebAppActivity --es id immich
+start .WebAppActivity --es id paperless
 shot autofill 20
 
 adb shell am force-stop "$PKG"
